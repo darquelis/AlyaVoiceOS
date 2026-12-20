@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07060d">
+<title>Alya VOICE OS — голосовой ассистент для Windows</title>
+<meta name="description" content="Alya VOICE OS — русскоязычный голосовой ассистент для Windows. Готовим запуск сайта. Новости — в официальном Telegram-канале.">
+<meta property="og:title" content="Alya VOICE OS">
+<meta property="og:description" content="Русскоязычный голосовой ассистент для Windows. Готовим запуск сайта.">
+<style>
+:root{--bg:#07060d;--fg:#f1eefb;--mut:#948fab;--a:#9b7bff;--b:#5ad1ff;--c:#ff7bd5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.aur{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(40vmax 30vmax at 15% 15%,rgba(155,123,255,.22),transparent 70%),
+ radial-gradient(35vmax 28vmax at 85% 70%,rgba(90,209,255,.15),transparent 70%),
+ radial-gradient(30vmax 25vmax at 70% 8%,rgba(255,123,213,.11),transparent 70%);animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:scale(1.12) translate(-2%,2%)}}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:1;width:min(1040px,100%);margin:0 auto;padding:0 24px}
+header{padding:26px 0;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:-.01em}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,var(--b) 20%,var(--a) 60%,#2a1a6e);box-shadow:0 0 18px rgba(155,123,255,.6)}
+.logo small{color:var(--mut);font-weight:500;font-size:12px;letter-spacing:.14em;margin-left:2px}
+.hl{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:.2s}
+.hl:hover{color:#fff;border-color:rgba(155,123,255,.6)}
+.hero{text-align:center;padding:48px 0 56px}
+.orb{width:92px;height:92px;margin:0 auto 52px;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 28%,#fff 0,var(--b) 18%,var(--a) 55%,#2a1a6e 100%);box-shadow:0 0 54px 8px rgba(155,123,255,.45),0 0 130px 30px rgba(90,209,255,.17);animation:br 4.5s ease-in-out infinite}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(155,123,255,.45);animation:rg 4.5s ease-out infinite}
+.orb::after{animation-delay:2.25s}
+@keyframes br{50%{transform:scale(1.07)}}
+@keyframes rg{from{transform:scale(.85);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);margin-bottom:24px}
+.tag i{width:7px;height:7px;border-radius:50%;background:#59f0a8;box-shadow:0 0 10px #59f0a8;animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.25}}
+h1{margin:0 0 18px;font-size:clamp(38px,8vw,72px);line-height:1.04;font-weight:750;letter-spacing:-.035em;background:linear-gradient(100deg,#fff 15%,var(--a) 50%,var(--b) 85%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.lead{margin:0 auto;max-width:600px;color:var(--mut);font-size:clamp(16px,2.2vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:36px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:14px;font-weight:600;font-size:15.5px;text-decoration:none;transition:.22s;border:1px solid transparent}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.btn.p{color:#0a0814;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 34px -8px rgba(120,120,255,.6)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(120,150,255,.8)}
+.btn.g{color:var(--fg);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.btn.g:hover{transform:translateY(-2px);border-color:rgba(155,123,255,.7);background:rgba(155,123,255,.1)}
+.sec{padding:30px 0 10px}
+.sec h2{text-align:center;font-size:clamp(22px,3.6vw,30px);margin:0 0 8px;letter-spacing:-.02em}
+.sec>p{text-align:center;color:var(--mut);margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{padding:26px 22px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:.25s;opacity:0;transform:translateY(18px);animation:up .8s cubic-bezier(.2,.8,.2,1) forwards}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}.card:nth-child(4){animation-delay:.3s}
+@keyframes up{to{opacity:1;transform:none}}
+.card:hover{border-color:rgba(155,123,255,.5);transform:translateY(-4px)}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:linear-gradient(135deg,rgba(155,123,255,.3),rgba(90,209,255,.2));border:1px solid rgba(155,123,255,.35);font-size:20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mut);font-size:14.5px}
+.status{margin:44px auto 0;max-width:620px;padding:26px 28px;border-radius:22px;text-align:center;background:linear-gradient(160deg,rgba(155,123,255,.12),rgba(90,209,255,.05));border:1px solid rgba(155,123,255,.28)}
+.status b{display:block;font-size:18px;margin-bottom:6px}
+.status span{color:var(--mut);font-size:15px}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin:20px auto 0;max-width:320px;overflow:hidden}
+.bar s{display:block;height:100%;width:38%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b),var(--c));animation:ld 3.2s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+footer{position:relative;z-index:1;margin-top:auto;padding:46px 24px 30px;text-align:center;color:#6f6a86;font-size:13.5px}
+footer nav{display:flex;gap:22px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+footer a{color:var(--mut);text-decoration:none}footer a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.card{opacity:1;transform:none}}
+
+.cd{display:flex;justify-content:center;gap:12px;margin:40px auto 0;flex-wrap:wrap}
+.cd div{min-width:92px;padding:16px 10px 12px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cd b{display:block;font-size:clamp(30px,6vw,40px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cd span{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cdl{text-align:center;margin:34px 0 0;color:var(--mut);font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.sec>p.cdn{text-align:center;margin:18px 0 0;color:#6f6a86;font-size:13px}
+@media(max-width:420px){.cd{gap:8px}.cd div{min-width:74px;padding:14px 6px 10px}}
+</style>
+</head>
+<body>
+<div class="aur"></div><canvas id="c" aria-hidden="true"></canvas><div class="grain"></div>
+<div class="wrap">
+  <header>
+    <div class="logo"><i></i>Alya <small>VOICE OS</small></div>
+    <a class="hl" href="https://t.me/alya_voice_os" target="_blank" rel="noopener noreferrer">Telegram-канал</a>
+  </header>
+
+  <section class="hero">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="tag"><i></i>Готовим запуск сайта</div>
+    <h1>Alya VOICE OS</h1>
+    <p class="lead">Русскоязычный голосовой ассистент для Windows. Слушает, отвечает собственным голосом и помогает управлять компьютером. Сайт скоро откроется — а пока все новости публикуем в Telegram.</p>
+    <div class="cta">
+      <a class="btn p" href="https://t.me/alya_voice_os" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M9.8 15.6l-.4 4.2c.6 0 .9-.3 1.2-.6l2.9-2.7 6 4.4c1.1.6 1.9.3 2.2-1L23.9 4.6c.4-1.6-.6-2.3-1.7-1.9L1.3 10.8c-1.5.6-1.5 1.4-.3 1.8l5.4 1.7L19 6.4c.6-.4 1.1-.2.7.2z"/></svg>Официальный канал</a>
+      <a class="btn g" href="https://t.me/alya_help" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm1.8-6.3c-.6.6-1.3 1-1.6 1.6-.1.3-.2.6-.2 1.2h-2c0-.8.1-1.4.5-2 .4-.6 1.1-1 1.5-1.4.5-.5.4-1.5-.6-1.5-.8 0-1.2.7-1.3 1.3l-2-.2c.2-1.8 1.5-3 3.4-3 2.5 0 3.4 2.4 2.3 4z"/></svg>Поддержка</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Что умеет Аля</h2>
+    <p>Коротко о том, что вы увидите на сайте после запуска</p>
+    <div class="grid">
+      <div class="card"><div class="ic">🎙</div><h3>Голосовое управление</h3><p>Распознаёт русскую речь прямо на вашем компьютере — без отправки голоса в облако.</p></div>
+      <div class="card"><div class="ic">🗣</div><h3>Собственный голос</h3><p>Отвечает своим голосом, обученным специально для Али.</p></div>
+      <div class="card"><div class="ic">🎵</div><h3>Музыка и команды</h3><p>Включает музыку, меняет громкость, запускает программы и сценарии по голосу.</p></div>
+      <div class="card"><div class="ic">📱</div><h3>Управление через Telegram</h3><p>Давайте Але команды и когда вы не за компьютером.</p></div>
+    </div>
+    <div class="cdl">До открытия сайта</div>
+    <div class="cd" id="cd" role="timer" aria-live="off"><div><b id="cd-d">30</b><span>дней</span></div><div><b id="cd-h">00</b><span>часов</span></div><div><b id="cd-m">00</b><span>минут</span></div><div><b id="cd-s">00</b><span>секунд</span></div></div>
+    <p class="cdn" id="cdn">Ориентировочная дата — сроки могут сдвинуться, актуальное смотрите в канале.</p>
+    <div class="status">
+      <b>Сайт в разработке</b>
+      <span>Готовим описание, загрузку и документы. Следите за новостями и подготовкой к бета-тесту в официальном канале.</span>
+      <div class="bar" aria-hidden="true"><s></s></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <nav>
+    <a href="https://t.me/alya_voice_os" target="_blank" rel="noopener noreferrer">Официальный канал</a>
+    <a href="https://t.me/alya_help" target="_blank" rel="noopener noreferrer">Поддержка</a>
+  </nav>
+  © 2026 Alya VOICE OS. Все права защищены.
+</footer>
+
+<script>
+(function(){
+var cv=document.getElementById('c'),x=cv.getContext('2d'),W,H,P=[],m={x:.5,y:.5},dpr=Math.min(devicePixelRatio||1,2);
+function rs(){W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;var n=Math.min(100,Math.round(innerWidth*innerHeight/15000));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*dpr,vy:(Math.random()-.5)*.25*dpr,r:(Math.random()*1.4+.4)*dpr})}
+rs();addEventListener('resize',rs);
+addEventListener('pointermove',function(e){m.x=e.clientX/innerWidth;m.y=e.clientY/innerHeight});
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function f(){x.clearRect(0,0,W,H);var ox=(m.x-.5)*30*dpr,oy=(m.y-.5)*30*dpr,L=130*dpr;
+for(var i=0;i<P.length;i++){var p=P[i];if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0}
+ var px=p.x+ox*p.r*.4,py=p.y+oy*p.r*.4;x.beginPath();x.arc(px,py,p.r,0,6.283);x.fillStyle='rgba(190,175,255,.6)';x.fill();
+ for(var j=i+1;j<P.length;j++){var q=P[j],qx=q.x+ox*q.r*.4,qy=q.y+oy*q.r*.4,dx=px-qx,dy=py-qy,d=Math.sqrt(dx*dx+dy*dy);
+  if(d<L){x.strokeStyle='rgba(155,123,255,'+(.16*(1-d/L))+')';x.lineWidth=dpr*.6;x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke()}}}
+ if(!still)requestAnimationFrame(f)}
+f();
+})();
+
+/* Дата открытия: поменяйте строку ниже (формат ГГГГ-ММ-ДДTЧЧ:ММ:СС+03:00, время московское) */
+var TARGET=new Date('2027-01-20T12:00:00+03:00').getTime();
+(function(){
+function p(n,l){n=String(n);while(n.length<l)n='0'+n;return n}
+function t(){var d=TARGET-Date.now();if(d<0)d=0;var D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);
+ document.getElementById('cd-d').textContent=p(D,2);document.getElementById('cd-h').textContent=p(H,2);document.getElementById('cd-m').textContent=p(M,2);document.getElementById('cd-s').textContent=p(S,2);
+ if(d===0){document.getElementById('cdn').textContent='Совсем скоро — следите за новостями в Telegram-канале.'}}
+t();setInterval(t,1000)})();
+</script>
+</body>
+</html>
